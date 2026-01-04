@@ -11,7 +11,7 @@ export async function getSessionFromCookies(
   cookies: ReadonlyRequestCookies
 ): Promise<Session | null> {
   // Read session ID from cookie
-  const sessionId = cookies.get('session')?.value;
+  const sessionId = cookies.get('sessionId')?.value;
 
   if (!sessionId) {
     return null;

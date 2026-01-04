@@ -1,0 +1,21 @@
+FROM mcr.microsoft.com/playwright:v1.49.0-noble
+
+# Set working directory
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci
+
+# Copy test files and config
+COPY playwright.config.ts ./
+COPY e2e ./e2e
+COPY tsconfig.json ./
+
+# Set display for headed mode (will use host display)
+ENV DISPLAY=:0
+
+# Default command runs tests in headed mode
+CMD ["npx", "playwright", "test", "--headed"]

@@ -7,10 +7,10 @@ export interface Session {
   expiresAt: Date;
 }
 
-// In-memory session storage
+// In-memory session storage using globalThis to survive Hot Module Replacement
 // For single-user localhost environment, this is sufficient
 // Sessions are lost on server restart, which is acceptable for this use case
-const sessions = new Map<string, Session>();
+const sessions = (globalThis as any).__sessions || ((globalThis as any).__sessions = new Map<string, Session>());
 
 // Session expiry duration (7 days)
 const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;

@@ -13,6 +13,9 @@ import { getSessionFromCookies } from './lib/auth/validate';
  * - /favicon.ico
  */
 
+// Force Node.js runtime to share session Map with API routes
+export const runtime = 'nodejs';
+
 export const config = {
   matcher: [
     /*

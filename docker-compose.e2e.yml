@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  playwright:
+    build:
+      context: .
+      dockerfile: Dockerfile.playwright
+    volumes:
+      - ./e2e:/app/e2e
+      - ./playwright.config.ts:/app/playwright.config.ts
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results
+    environment:
+      - CI=true
+      - PLAYWRIGHT_HTML_REPORT=/app/playwright-report
+    network_mode: host
+    command: >
+      sh -c "
+        echo '=== Running Playwright E2E Tests with Chromium ===' &&
+        npx playwright test --project=chromium --reporter=html,list &&
+        echo '=== Tests Complete - Report generated in playwright-report/ ==='
+      "
