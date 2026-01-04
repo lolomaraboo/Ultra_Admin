@@ -44,10 +44,12 @@ Plans:
 **Goal**: Interface dashboard avec sidebar navigation DockMon-style, vue d'ensemble des sites/services, organisation hiérarchique fonctionnelle
 **Depends on**: Phase 2
 **Research**: Unlikely (réutilisation patterns UI de DockMon/TailAdmin, composants existants)
-**Plans**: TBD
+**Plans**: 2 plans (1 complete, 1 remaining)
+**Status**: 🔄 In progress
 
 Plans:
-- [ ] TBD during phase planning
+- [x] **03-01**: Navigation & Layout Foundation - 4 min (2026-01-04)
+- [ ] **03-02**: Real-time Container Display (WebSocket + metrics)
 
 ### Phase 4: Service Management
 **Goal**: Contrôles opérationnels pour start/stop/restart de services, bulk operations, page de détails par service
@@ -85,7 +87,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundation & Setup | 1/1 | Complete | 2026-01-04 |
 | 2. Backend Infrastructure | 1/1 | Complete | 2026-01-04 |
-| 3. Dashboard UI | 0/TBD | Not started | - |
+| 3. Dashboard UI | 1/2 | In progress | - |
 | 4. Service Management | 0/TBD | Not started | - |
 | 5. Monitoring & Metrics | 0/TBD | Not started | - |
 | 6. Authentication & Security | 0/TBD | Not started | - |
