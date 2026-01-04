@@ -56,10 +56,13 @@ Plans:
 **Depends on**: Phase 3
 **Research**: Likely (contrôle de systèmes externes)
 **Research topics**: API Docker pour container control (start/stop/restart/logs), contrôle systemd depuis Node.js (exec vs dbus), gestion erreurs opérations échouées, feedback temps réel des actions
-**Plans**: TBD
+**Plans**: 3 plans (1 complete, 2 remaining)
+**Status**: 🔄 In progress
 
 Plans:
-- [ ] TBD during phase planning
+- [x] **04-01**: Docker Control API (container start/stop/restart methods) - 2 min (2026-01-04)
+- [ ] **04-02**: Container Control UI
+- [ ] **04-03**: TBD
 
 ### Phase 5: Monitoring & Metrics
 **Goal**: Système de monitoring complet avec métriques real-time (CPU/RAM/uptime), streaming logs, graphiques temporels
@@ -88,6 +91,6 @@ Plans:
 | 1. Foundation & Setup | 1/1 | Complete | 2026-01-04 |
 | 2. Backend Infrastructure | 1/1 | Complete | 2026-01-04 |
 | 3. Dashboard UI | 2/2 | Complete | 2026-01-04 |
-| 4. Service Management | 0/TBD | Not started | - |
+| 4. Service Management | 1/3 | In progress | - |
 | 5. Monitoring & Metrics | 0/TBD | Not started | - |
 | 6. Authentication & Security | 0/TBD | Not started | - |

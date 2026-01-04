@@ -18,6 +18,13 @@ export interface ContainerStats {
   timestamp: Date;
 }
 
+export interface OperationResult {
+  success: boolean;
+  message: string;
+  containerId?: string;
+  timestamp: Date;
+}
+
 class DockerService {
   private docker: Docker;
   private available: boolean = false;
@@ -108,6 +115,99 @@ class DockerService {
     }
 
     return 0;
+  }
+
+  async startContainer(containerId: string): Promise<OperationResult> {
+    if (!this.available) {
+      return {
+        success: false,
+        message: 'Docker service unavailable',
+        containerId,
+        timestamp: new Date(),
+      };
+    }
+
+    try {
+      const container = this.docker.getContainer(containerId);
+      await container.start();
+      return {
+        success: true,
+        message: 'Container started successfully',
+        containerId,
+        timestamp: new Date(),
+      };
+    } catch (error) {
+      const message = `Failed to start container: ${error instanceof Error ? error.message : error}`;
+      console.error(message);
+      return {
+        success: false,
+        message,
+        containerId,
+        timestamp: new Date(),
+      };
+    }
+  }
+
+  async stopContainer(containerId: string): Promise<OperationResult> {
+    if (!this.available) {
+      return {
+        success: false,
+        message: 'Docker service unavailable',
+        containerId,
+        timestamp: new Date(),
+      };
+    }
+
+    try {
+      const container = this.docker.getContainer(containerId);
+      await container.stop();
+      return {
+        success: true,
+        message: 'Container stopped successfully',
+        containerId,
+        timestamp: new Date(),
+      };
+    } catch (error) {
+      const message = `Failed to stop container: ${error instanceof Error ? error.message : error}`;
+      console.error(message);
+      return {
+        success: false,
+        message,
+        containerId,
+        timestamp: new Date(),
+      };
+    }
+  }
+
+  async restartContainer(containerId: string): Promise<OperationResult> {
+    if (!this.available) {
+      return {
+        success: false,
+        message: 'Docker service unavailable',
+        containerId,
+        timestamp: new Date(),
+      };
+    }
+
+    try {
+      const container = this.docker.getContainer(containerId);
+      await container.restart();
+      return {
+        success: true,
+        message: 'Container restarted successfully',
+        containerId,
+        timestamp: new Date(),
+      };
+    } catch (error) {
+      const message = `Failed to restart container: ${error instanceof Error ? error.message : error}`;
+      console.error(message);
+      return {
+        success: false,
+        message,
+        containerId,
+        timestamp: new Date(),
+      };
+    }
   }
 
   isAvailable(): boolean {
