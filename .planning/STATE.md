@@ -20,19 +20,19 @@
 
 ## Current Position
 
-Phase: 4 of 6 (Service Management)
-Plan: 3 of 3 in current phase
+Phase: 5 of 6 (Monitoring & Metrics)
+Plan: 1 of 1 in current phase
 Status: Phase complete
-Last activity: 2026-01-04 - Completed 04-03-PLAN.md (Service Detail & Log Streaming)
+Last activity: 2026-01-04 - Completed 05-01-PLAN.md (Historical Metrics & Charting)
 
-Progress: ███████░░░ 78%
+Progress: ████████░░ 89%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7
+- Total plans completed: 8
 - Average duration: 10 min
-- Total execution time: 1.18 hours
+- Total execution time: 1.31 hours
 
 **By Phase:**
 
@@ -42,10 +42,11 @@ Progress: ███████░░░ 78%
 | 2. Backend Infrastructure | 1 | 15 min | 15 min |
 | 3. Dashboard UI | 2 | 10 min | 5 min |
 | 4. Service Management | 3 | 16 min | 5.3 min |
+| 5. Monitoring & Metrics | 1 | 8 min | 8 min |
 
 **Recent Trend:**
-- Last 5 plans: 4 min, 6 min, 2 min, 6 min, 8 min
-- Trend: Phases 3-4 consistently fast (avg 5.2 min vs 22.5 min Phases 1-2)
+- Last 5 plans: 2 min, 6 min, 8 min, 8 min, 8 min
+- Trend: Phases 3-5 consistently fast (avg 5.6 min vs 22.5 min Phases 1-2)
 
 *Updated after each plan completion*
 
@@ -76,6 +77,10 @@ Progress: ███████░░░ 78%
 | 4 | Terminal styling (black bg, green text) | Classic terminal aesthetic familiar to developers, monospace for readability |
 | 4 | Per-client stream cleanup tracking | Map<WebSocket, Map<containerId, cleanup>> prevents memory leaks from unclosed streams |
 | 4 | Memory format display (MB/GB) | Show MB when <1GB, GB when >=1GB - improves readability across container sizes |
+| 5 | In-memory metrics storage (no persistence) | Simple implementation, no disk overhead, acceptable to lose history on restart for v1 - SQLite can be added later |
+| 5 | 300 data points limit (10 min history) | 10 min × 60 sec/min ÷ 2 sec/point = 300 points, ~50KB per container, auto-trimming via shift() |
+| 5 | Chart placement above logs | Follows visual hierarchy: metrics overview → trends → detailed logs, full-width for better time-axis readability |
+| 5 | Recharts over Chart.js/D3 | Declarative React components, built-in responsive container and TypeScript types, standard library (2M+ downloads) |
 
 ### Deferred Issues
 
@@ -94,6 +99,6 @@ Drift notes: None
 
 ## Session Continuity
 
-Last session: 2026-01-04T10:34:49Z
-Stopped at: Completed 04-03-PLAN.md - Phase 4 complete (3/3 plans)
+Last session: 2026-01-04T10:52:24Z
+Stopped at: Completed 05-01-PLAN.md - Phase 5 complete (1/1 plan)
 Resume file: None

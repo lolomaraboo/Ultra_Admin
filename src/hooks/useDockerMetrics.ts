@@ -2,10 +2,10 @@
 
 import { useEffect, useState, useRef } from "react";
 import toast from "react-hot-toast";
-import type { ContainerInfo, ContainerStats } from "@/lib/docker-service";
+import type { ContainerInfo, ContainerStats, MetricsDataPoint } from "@/lib/docker-service";
 
 interface WebSocketMessage {
-  type: "metrics" | "error" | "action-result";
+  type: "metrics" | "error" | "action-result" | "metrics-history";
   data?: {
     containers: ContainerInfo[];
     stats: (ContainerStats | null)[];
@@ -17,6 +17,8 @@ interface WebSocketMessage {
     containerId?: string;
     timestamp: Date;
   };
+  containerId?: string;
+  history?: MetricsDataPoint[];
 }
 
 interface UseDockerMetricsReturn {
@@ -26,6 +28,8 @@ interface UseDockerMetricsReturn {
   error: string | null;
   sendAction: (action: 'start' | 'stop' | 'restart', containerId: string) => void;
   actionLoading: Record<string, 'start' | 'stop' | 'restart' | null>;
+  getHistory: (containerId: string) => void;
+  metricsHistory: Map<string, MetricsDataPoint[]>;
 }
 
 const WS_URL = "ws://localhost:8080";
@@ -38,6 +42,7 @@ export function useDockerMetrics(): UseDockerMetricsReturn {
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<Record<string, 'start' | 'stop' | 'restart' | null>>({});
+  const [metricsHistory, setMetricsHistory] = useState<Map<string, MetricsDataPoint[]>>(new Map());
 
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -99,6 +104,13 @@ export function useDockerMetrics(): UseDockerMetricsReturn {
             } else {
               toast.error(resultMessage);
             }
+          } else if (message.type === "metrics-history" && message.history && message.containerId) {
+            // Handle historical metrics
+            setMetricsHistory(prev => {
+              const newMap = new Map(prev);
+              newMap.set(message.containerId!, message.history!);
+              return newMap;
+            });
           }
         } catch (parseError) {
           console.warn("Failed to parse WebSocket message:", parseError);
@@ -200,6 +212,20 @@ export function useDockerMetrics(): UseDockerMetricsReturn {
     }
   };
 
+  // Get historical metrics for a container
+  const getHistory = (containerId: string) => {
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      const message = {
+        type: 'get-history',
+        containerId,
+      };
+      wsRef.current.send(JSON.stringify(message));
+      console.log(`Requested history for container ${containerId}`);
+    } else {
+      console.warn('WebSocket not connected, cannot request history');
+    }
+  };
+
   return {
     containers,
     stats,
@@ -207,5 +233,7 @@ export function useDockerMetrics(): UseDockerMetricsReturn {
     error,
     sendAction,
     actionLoading,
+    getHistory,
+    metricsHistory,
   };
 }

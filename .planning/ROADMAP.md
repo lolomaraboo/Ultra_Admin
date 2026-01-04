@@ -14,7 +14,7 @@ None
 - [x] **Phase 2: Backend Infrastructure** - API backend, WebSocket real-time, auto-détection services
 - [x] **Phase 3: Dashboard UI** - Sidebar navigation, vue d'ensemble, organisation hiérarchique
 - [x] **Phase 4: Service Management** - Contrôles start/stop/restart, bulk operations, détails service
-- [ ] **Phase 5: Monitoring & Metrics** - Métriques real-time, logs streaming, graphiques temporels
+- [x] **Phase 5: Monitoring & Metrics** - Métriques real-time, logs streaming, graphiques temporels
 - [ ] **Phase 6: Authentication & Security** - Système login, sessions sécurisées, protection routes
 
 ## Phase Details
@@ -69,10 +69,11 @@ Plans:
 **Depends on**: Phase 4
 **Research**: Likely (collecte et affichage données temps réel)
 **Research topics**: Docker stats API pour métriques, implémentation log streaming (tail -f via WebSocket), stockage métriques historiques (in-memory vs SQLite), bibliothèques charting (recharts vs chart.js vs d3), optimisation performance streaming
-**Plans**: TBD
+**Plans**: 1 plan (complete)
+**Status**: ✅ Complete
 
 Plans:
-- [ ] TBD during phase planning
+- [x] **05-01**: Historical Metrics & Charting (time-series storage, recharts integration) - 8 min (2026-01-04)
 
 ### Phase 6: Authentication & Security
 **Goal**: Système d'authentification sécurisé avec login, gestion sessions, protection routes même en localhost
@@ -92,5 +93,5 @@ Plans:
 | 2. Backend Infrastructure | 1/1 | Complete | 2026-01-04 |
 | 3. Dashboard UI | 2/2 | Complete | 2026-01-04 |
 | 4. Service Management | 3/3 | Complete | 2026-01-04 |
-| 5. Monitoring & Metrics | 0/TBD | Not started | - |
+| 5. Monitoring & Metrics | 1/1 | Complete | 2026-01-04 |
 | 6. Authentication & Security | 0/TBD | Not started | - |

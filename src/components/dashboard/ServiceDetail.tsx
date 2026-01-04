@@ -1,15 +1,18 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { PlayIcon, StopIcon, ArrowPathIcon } from "@heroicons/react/24/solid";
 import LogStream from "./LogStream";
-import type { ContainerInfo, ContainerStats } from "@/lib/docker-service";
+import MetricsChart from "./MetricsChart";
+import type { ContainerInfo, ContainerStats, MetricsDataPoint } from "@/lib/docker-service";
 
 interface ServiceDetailProps {
   container: ContainerInfo;
   stats?: ContainerStats;
   sendAction: (action: 'start' | 'stop' | 'restart', containerId: string) => void;
   actionLoading: 'start' | 'stop' | 'restart' | null;
+  getHistory: (containerId: string) => void;
+  metricsHistory?: MetricsDataPoint[];
 }
 
 export default function ServiceDetail({
@@ -17,7 +20,53 @@ export default function ServiceDetail({
   stats,
   sendAction,
   actionLoading,
+  getHistory,
+  metricsHistory,
 }: ServiceDetailProps) {
+  // Chart data state
+  const [chartData, setChartData] = useState<Array<{ timestamp: number; cpu: number; memoryPercent: number }>>([]);
+
+  // Load historical data on mount
+  useEffect(() => {
+    getHistory(container.id);
+  }, [container.id, getHistory]);
+
+  // Update chart data when history arrives
+  useEffect(() => {
+    if (metricsHistory && metricsHistory.length > 0) {
+      const formattedData = metricsHistory.map(point => ({
+        timestamp: point.timestamp,
+        cpu: point.cpu,
+        memoryPercent: point.memory.limit > 0
+          ? (point.memory.used / point.memory.limit) * 100
+          : 0,
+      }));
+      setChartData(formattedData);
+    }
+  }, [metricsHistory]);
+
+  // Append new data point when stats update
+  useEffect(() => {
+    if (stats && container.state.toLowerCase() === 'running') {
+      const newPoint = {
+        timestamp: Date.now(),
+        cpu: stats.cpuPercent,
+        memoryPercent: stats.memoryLimit > 0
+          ? (stats.memoryUsage / stats.memoryLimit) * 100
+          : 0,
+      };
+
+      setChartData(prev => {
+        const updated = [...prev, newPoint];
+        // Keep last 300 points
+        if (updated.length > 300) {
+          updated.shift();
+        }
+        return updated;
+      });
+    }
+  }, [stats, container.state]);
+
   // Action handler
   const handleAction = (action: 'start' | 'stop' | 'restart') => {
     sendAction(action, container.id);
@@ -352,6 +401,14 @@ export default function ServiceDetail({
               )}
             </div>
           </div>
+        </div>
+
+        {/* Metrics Chart Section */}
+        <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800 lg:col-span-2">
+          <MetricsChart
+            data={chartData}
+            title="Metrics Over Time (Last 10 Minutes)"
+          />
         </div>
 
         {/* Logs Section */}

@@ -10,12 +10,13 @@ interface ServicePageProps {
 
 export default function ServicePage({ params }: ServicePageProps) {
   const resolvedParams = use(params);
-  const { containers, stats, sendAction, actionLoading, connected, error } = useDockerMetrics();
+  const { containers, stats, sendAction, actionLoading, connected, error, getHistory, metricsHistory } = useDockerMetrics();
 
   // Find the container by ID
   const container = containers.find(c => c.id === resolvedParams.id);
   const containerStats = container ? stats.get(container.id) : undefined;
   const containerActionLoading = container ? actionLoading[container.id] : null;
+  const containerHistory = container ? metricsHistory.get(container.id) : undefined;
 
   if (error && containers.length === 0) {
     return (
@@ -62,6 +63,8 @@ export default function ServicePage({ params }: ServicePageProps) {
       stats={containerStats}
       sendAction={sendAction}
       actionLoading={containerActionLoading}
+      getHistory={getHistory}
+      metricsHistory={containerHistory}
     />
   );
 }

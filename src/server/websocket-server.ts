@@ -1,5 +1,5 @@
 import { WebSocketServer, WebSocket } from 'ws';
-import { dockerService, ContainerInfo, ContainerStats, OperationResult } from '../lib/docker-service';
+import { dockerService, ContainerInfo, ContainerStats, OperationResult, MetricsDataPoint } from '../lib/docker-service';
 
 const PORT = 8080;
 const METRICS_INTERVAL = 2000; // 2 seconds
@@ -44,8 +44,19 @@ interface UnsubscribeLogsMessage {
   containerId: string;
 }
 
-type WebSocketMessage = MetricsMessage | ErrorMessage | ActionResultMessage | LogMessage;
-type ClientMessage = ActionMessage | SubscribeLogsMessage | UnsubscribeLogsMessage;
+interface GetHistoryMessage {
+  type: 'get-history';
+  containerId: string;
+}
+
+interface MetricsHistoryMessage {
+  type: 'metrics-history';
+  containerId: string;
+  history: MetricsDataPoint[];
+}
+
+type WebSocketMessage = MetricsMessage | ErrorMessage | ActionResultMessage | LogMessage | MetricsHistoryMessage;
+type ClientMessage = ActionMessage | SubscribeLogsMessage | UnsubscribeLogsMessage | GetHistoryMessage;
 
 // Track connected clients
 const clients = new Set<WebSocket>();
@@ -239,6 +250,36 @@ wss.on('connection', (ws: WebSocket) => {
             cleanup(); // Stop the stream
             streams.delete(containerId);
             console.log(`Log stream stopped for container ${containerId}`);
+          }
+        }
+      } else if (message.type === 'get-history') {
+        // Handle metrics history request
+        const { containerId } = message;
+        console.log(`Fetching metrics history for container ${containerId}`);
+
+        try {
+          const history = dockerService.getMetricsHistory(containerId);
+
+          const historyMessage: MetricsHistoryMessage = {
+            type: 'metrics-history',
+            containerId,
+            history,
+          };
+
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify(historyMessage));
+            console.log(`Sent ${history.length} historical data points for container ${containerId}`);
+          }
+        } catch (error) {
+          console.error(`Error fetching history for ${containerId}:`, error instanceof Error ? error.message : error);
+
+          const errorMessage: ErrorMessage = {
+            type: 'error',
+            message: `Failed to fetch metrics history: ${error instanceof Error ? error.message : 'Unknown error'}`,
+          };
+
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify(errorMessage));
           }
         }
       }

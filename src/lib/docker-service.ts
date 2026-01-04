@@ -25,9 +25,20 @@ export interface OperationResult {
   timestamp: Date;
 }
 
+export interface MetricsDataPoint {
+  timestamp: number;
+  cpu: number;
+  memory: {
+    used: number;
+    limit: number;
+  };
+}
+
 class DockerService {
   private docker: Docker;
   private available: boolean = false;
+  private metricsHistory: Map<string, MetricsDataPoint[]> = new Map();
+  private readonly MAX_HISTORY_POINTS = 300; // 10 min * 30 points/min at 2sec interval
 
   constructor() {
     this.docker = new Docker({ socketPath: '/var/run/docker.sock' });
@@ -87,6 +98,9 @@ class DockerService {
       const memoryUsage = stats.memory_stats?.usage || 0;
       const memoryLimit = stats.memory_stats?.limit || 0;
 
+      // Store in historical metrics
+      this.appendMetricsHistory(containerId, cpuPercent, memoryUsage, memoryLimit);
+
       return {
         containerId,
         cpuPercent,
@@ -98,6 +112,42 @@ class DockerService {
       console.error(`Error getting stats for container ${containerId}:`, error instanceof Error ? error.message : error);
       return null;
     }
+  }
+
+  private appendMetricsHistory(
+    containerId: string,
+    cpu: number,
+    memoryUsed: number,
+    memoryLimit: number
+  ): void {
+    // Get or create history array for this container
+    if (!this.metricsHistory.has(containerId)) {
+      this.metricsHistory.set(containerId, []);
+    }
+
+    const history = this.metricsHistory.get(containerId)!;
+
+    // Create new data point
+    const dataPoint: MetricsDataPoint = {
+      timestamp: Date.now(),
+      cpu,
+      memory: {
+        used: memoryUsed,
+        limit: memoryLimit,
+      },
+    };
+
+    // Append to history
+    history.push(dataPoint);
+
+    // Trim to max points (remove oldest if exceeding limit)
+    if (history.length > this.MAX_HISTORY_POINTS) {
+      history.shift(); // Remove oldest point
+    }
+  }
+
+  getMetricsHistory(containerId: string): MetricsDataPoint[] {
+    return this.metricsHistory.get(containerId) || [];
   }
 
   private calculateCPUPercent(stats: any): number {
