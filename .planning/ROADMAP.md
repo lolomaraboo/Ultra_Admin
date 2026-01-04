@@ -78,12 +78,20 @@ Plans:
 ### Phase 6: Authentication & Security
 **Goal**: Système d'authentification sécurisé avec login, gestion sessions, protection routes même en localhost
 **Depends on**: Phase 5
-**Research**: Likely (implémentation sécurité)
+**Research**: Complete (DISCOVERY.md created 2026-01-04)
 **Research topics**: Bibliothèque auth pour Next.js (NextAuth.js vs Lucia vs custom), stratégie sessions (JWT vs session cookies pour localhost), protection routes API et pages, best practices sécurité localhost, hash passwords (bcrypt vs argon2)
-**Plans**: TBD
+**Plans**: 2 plans
+
+**Discovery findings:**
+- Custom lightweight implementation (vs NextAuth.js/Lucia) - minimal resource usage (~10-15MB)
+- Session cookies with in-memory storage (vs JWT) - instant revocation, localhost-optimal
+- Argon2id password hashing (vs bcrypt) - NIST-recommended, memory-hard
+- Next.js 16 proxy.js middleware for route protection
+- Total implementation: ~200-300 lines of code
 
 Plans:
-- [ ] TBD during phase planning
+- [ ] **06-01**: Backend Authentication (session management, argon2 hashing, login/logout API routes)
+- [ ] **06-02**: Frontend & Route Protection (login UI, proxy middleware, session validation)
 
 ## Progress
 
