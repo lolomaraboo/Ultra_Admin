@@ -21,18 +21,18 @@
 ## Current Position
 
 Phase: 4 of 6 (Service Management)
-Plan: 2 of 3 in current phase
-Status: In progress
-Last activity: 2026-01-04 - Completed 04-02-PLAN.md (Container Control UI)
+Plan: 3 of 3 in current phase
+Status: Phase complete
+Last activity: 2026-01-04 - Completed 04-03-PLAN.md (Service Detail & Log Streaming)
 
-Progress: ████████░░ 67%
+Progress: ███████░░░ 78%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6
-- Average duration: 10.5 min
-- Total execution time: 1.05 hours
+- Total plans completed: 7
+- Average duration: 10 min
+- Total execution time: 1.18 hours
 
 **By Phase:**
 
@@ -41,11 +41,11 @@ Progress: ████████░░ 67%
 | 1. Foundation & Setup | 1 | 30 min | 30 min |
 | 2. Backend Infrastructure | 1 | 15 min | 15 min |
 | 3. Dashboard UI | 2 | 10 min | 5 min |
-| 4. Service Management | 2 | 8 min | 4 min |
+| 4. Service Management | 3 | 16 min | 5.3 min |
 
 **Recent Trend:**
-- Last 5 plans: 15 min, 4 min, 6 min, 2 min, 6 min
-- Trend: Phases 3-4 consistently fast (avg 4.5 min vs 22.5 min Phases 1-2)
+- Last 5 plans: 4 min, 6 min, 2 min, 6 min, 8 min
+- Trend: Phases 3-4 consistently fast (avg 5.2 min vs 22.5 min Phases 1-2)
 
 *Updated after each plan completion*
 
@@ -71,6 +71,11 @@ Progress: ████████░░ 67%
 | 3 | Custom sidebar components separate from TailAdmin | Maintain clean separation, enable hierarchical Sites → Services structure |
 | 3 | TypeScript interfaces for Site and Service | Type safety for future backend integration, clear data contracts |
 | 3 | Fixed sidebar layout (w-64) | Persistent navigation on desktop, follows TailAdmin patterns |
+| 4 | WebSocket log subscription model | Client subscribes to specific container, server streams logs real-time, prevents polling overhead |
+| 4 | Auto-scroll UX with manual override | Default auto-scroll for live tail, disables on user scroll up, balances live monitoring with log inspection |
+| 4 | Terminal styling (black bg, green text) | Classic terminal aesthetic familiar to developers, monospace for readability |
+| 4 | Per-client stream cleanup tracking | Map<WebSocket, Map<containerId, cleanup>> prevents memory leaks from unclosed streams |
+| 4 | Memory format display (MB/GB) | Show MB when <1GB, GB when >=1GB - improves readability across container sizes |
 
 ### Deferred Issues
 
@@ -89,6 +94,6 @@ Drift notes: None
 
 ## Session Continuity
 
-Last session: 2026-01-04T10:21:36Z
-Stopped at: Completed 04-02-PLAN.md - 2 of 3 plans in Phase 4
+Last session: 2026-01-04T10:34:49Z
+Stopped at: Completed 04-03-PLAN.md - Phase 4 complete (3/3 plans)
 Resume file: None

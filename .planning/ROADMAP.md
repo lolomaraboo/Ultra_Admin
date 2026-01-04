@@ -13,7 +13,7 @@ None
 - [x] **Phase 1: Foundation & Setup** - Initialiser Next.js + TailAdmin, structure projet, config Docker
 - [x] **Phase 2: Backend Infrastructure** - API backend, WebSocket real-time, auto-détection services
 - [x] **Phase 3: Dashboard UI** - Sidebar navigation, vue d'ensemble, organisation hiérarchique
-- [ ] **Phase 4: Service Management** - Contrôles start/stop/restart, bulk operations, détails service
+- [x] **Phase 4: Service Management** - Contrôles start/stop/restart, bulk operations, détails service
 - [ ] **Phase 5: Monitoring & Metrics** - Métriques real-time, logs streaming, graphiques temporels
 - [ ] **Phase 6: Authentication & Security** - Système login, sessions sécurisées, protection routes
 
@@ -56,13 +56,13 @@ Plans:
 **Depends on**: Phase 3
 **Research**: Likely (contrôle de systèmes externes)
 **Research topics**: API Docker pour container control (start/stop/restart/logs), contrôle systemd depuis Node.js (exec vs dbus), gestion erreurs opérations échouées, feedback temps réel des actions
-**Plans**: 3 plans (2 complete, 1 remaining)
-**Status**: 🔄 In progress
+**Plans**: 3 plans (complete)
+**Status**: ✅ Complete
 
 Plans:
 - [x] **04-01**: Docker Control API (container start/stop/restart methods) - 2 min (2026-01-04)
 - [x] **04-02**: Container Control UI (buttons, loading states, toast notifications) - 6 min (2026-01-04)
-- [ ] **04-03**: TBD
+- [x] **04-03**: Service Detail & Log Streaming (detail pages, real-time logs) - 8 min (2026-01-04)
 
 ### Phase 5: Monitoring & Metrics
 **Goal**: Système de monitoring complet avec métriques real-time (CPU/RAM/uptime), streaming logs, graphiques temporels
@@ -91,6 +91,6 @@ Plans:
 | 1. Foundation & Setup | 1/1 | Complete | 2026-01-04 |
 | 2. Backend Infrastructure | 1/1 | Complete | 2026-01-04 |
 | 3. Dashboard UI | 2/2 | Complete | 2026-01-04 |
-| 4. Service Management | 2/3 | In progress | - |
+| 4. Service Management | 3/3 | Complete | 2026-01-04 |
 | 5. Monitoring & Metrics | 0/TBD | Not started | - |
 | 6. Authentication & Security | 0/TBD | Not started | - |

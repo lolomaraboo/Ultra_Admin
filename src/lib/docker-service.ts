@@ -213,6 +213,45 @@ class DockerService {
   isAvailable(): boolean {
     return this.available;
   }
+
+  async streamLogs(containerId: string, callback: (log: string) => void): Promise<() => void> {
+    if (!this.available) {
+      throw new Error('Docker service unavailable');
+    }
+
+    try {
+      const container = this.docker.getContainer(containerId);
+
+      // Start log stream (follow: true for tail -f behavior)
+      const stream = await container.logs({
+        follow: true,
+        stdout: true,
+        stderr: true,
+        tail: 100, // Last 100 lines initially
+        timestamps: true
+      }) as unknown as NodeJS.ReadableStream;
+
+      // Pipe to callback
+      stream.on('data', (chunk: Buffer) => {
+        callback(chunk.toString('utf-8'));
+      });
+
+      // Handle stream errors
+      stream.on('error', (error: Error) => {
+        console.error(`Log stream error for container ${containerId}:`, error.message);
+      });
+
+      // Return cleanup function
+      return () => {
+        if (stream && typeof (stream as any).destroy === 'function') {
+          (stream as any).destroy();
+        }
+      };
+    } catch (error) {
+      console.error(`Error starting log stream for container ${containerId}:`, error instanceof Error ? error.message : error);
+      throw error;
+    }
+  }
 }
 
 // Export singleton instance

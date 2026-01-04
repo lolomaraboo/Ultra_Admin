@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { PlayIcon, StopIcon, ArrowPathIcon } from "@heroicons/react/24/solid";
+import Link from "next/link";
+import { PlayIcon, StopIcon, ArrowPathIcon, ArrowTopRightOnSquareIcon } from "@heroicons/react/24/solid";
 import type { ContainerInfo, ContainerStats } from "@/lib/docker-service";
 
 interface ContainerCardProps {
@@ -83,9 +84,18 @@ export default function ContainerCard({
       {/* Header with name and status */}
       <div className="mb-4 flex items-start justify-between">
         <div className="flex-1">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-            {container.name}
-          </h3>
+          <div className="flex items-center gap-2">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              {container.name}
+            </h3>
+            <Link
+              href={`/dashboard/service/${container.id}`}
+              className="text-blue-600 transition-colors hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+              title="View details"
+            >
+              <ArrowTopRightOnSquareIcon className="h-4 w-4" />
+            </Link>
+          </div>
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
             {container.image}
           </p>
