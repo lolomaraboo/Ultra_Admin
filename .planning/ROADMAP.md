@@ -80,7 +80,7 @@ Plans:
 **Depends on**: Phase 5
 **Research**: Complete (DISCOVERY.md created 2026-01-04)
 **Research topics**: Bibliothèque auth pour Next.js (NextAuth.js vs Lucia vs custom), stratégie sessions (JWT vs session cookies pour localhost), protection routes API et pages, best practices sécurité localhost, hash passwords (bcrypt vs argon2)
-**Plans**: 2 plans
+**Plans**: 3 plans (1 complete)
 
 **Discovery findings:**
 - Custom lightweight implementation (vs NextAuth.js/Lucia) - minimal resource usage (~10-15MB)
@@ -90,8 +90,9 @@ Plans:
 - Total implementation: ~200-300 lines of code
 
 Plans:
-- [ ] **06-01**: Backend Authentication (session management, argon2 hashing, login/logout API routes)
+- [x] **06-01**: Backend Authentication (session management, argon2 hashing, login/logout API routes) - 8 min (2026-01-04)
 - [ ] **06-02**: Frontend & Route Protection (login UI, proxy middleware, session validation)
+- [ ] **06-03**: Initial Setup Flow (first-time admin account creation UX)
 
 ## Progress
 
@@ -102,4 +103,4 @@ Plans:
 | 3. Dashboard UI | 2/2 | Complete | 2026-01-04 |
 | 4. Service Management | 3/3 | Complete | 2026-01-04 |
 | 5. Monitoring & Metrics | 1/1 | Complete | 2026-01-04 |
-| 6. Authentication & Security | 0/TBD | Not started | - |
+| 6. Authentication & Security | 1/3 | In progress | - |
