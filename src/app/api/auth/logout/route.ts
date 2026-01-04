@@ -13,13 +13,8 @@ export async function POST(request: NextRequest) {
       await deleteSession(sessionId);
     }
 
-    // Clear cookie
-    const response = NextResponse.json(
-      { success: true },
-      { status: 200 }
-    );
-
-    response.cookies.set('sessionId', '', {
+    // Clear cookie using Next.js cookies API
+    cookieStore.set('sessionId', '', {
       httpOnly: true,
       secure: false,
       sameSite: 'lax',
@@ -27,7 +22,10 @@ export async function POST(request: NextRequest) {
       path: '/'
     });
 
-    return response;
+    return NextResponse.json(
+      { success: true },
+      { status: 200 }
+    );
 
   } catch (error) {
     console.error('Logout error:', error);

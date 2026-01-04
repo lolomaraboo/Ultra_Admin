@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 import { getUser } from '@/lib/auth/users';
 import { verifyPassword } from '@/lib/auth/password';
 import { createSession } from '@/lib/auth/session';
@@ -38,17 +39,13 @@ export async function POST(request: NextRequest) {
     // Create session
     const sessionId = await createSession(user.username);
 
-    // Set HTTP-only cookie
+    // Set HTTP-only cookie using Next.js cookies API
     // secure: false for localhost (SSH tunnel doesn't need HTTPS)
     // httpOnly: true prevents XSS access to session cookie
     // sameSite: 'lax' prevents CSRF while allowing normal navigation
     // maxAge: 7 days in seconds
-    const response = NextResponse.json(
-      { success: true, username: user.username },
-      { status: 200 }
-    );
-
-    response.cookies.set('sessionId', sessionId, {
+    const cookieStore = await cookies();
+    cookieStore.set('sessionId', sessionId, {
       httpOnly: true,
       secure: false,  // localhost via SSH tunnel
       sameSite: 'lax',
@@ -56,7 +53,10 @@ export async function POST(request: NextRequest) {
       path: '/'
     });
 
-    return response;
+    return NextResponse.json(
+      { success: true, username: user.username },
+      { status: 200 }
+    );
 
   } catch (error) {
     console.error('Login error:', error);
