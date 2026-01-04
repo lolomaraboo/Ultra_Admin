@@ -20,29 +20,30 @@
 
 ## Current Position
 
-Phase: 1 of 6 (Foundation & Setup)
-Plan: 1 of 1 in current phase
-Status: Phase complete
-Last activity: 2026-01-04 - Completed 01-01-PLAN.md (Phase 1 complete)
+Phase: 2 of 6 (Backend Infrastructure)
+Plan: 1 of 1 in current phase (02-01 complete)
+Status: In progress
+Last activity: 2026-01-04 - Completed 02-01-PLAN.md (Docker API + WebSocket)
 
-Progress: ████████░░ 16.7%
+Progress: ████████████░░ 33.3%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1
-- Average duration: 30 min
-- Total execution time: 0.5 hours
+- Total plans completed: 2
+- Average duration: 22.5 min
+- Total execution time: 0.75 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1. Foundation & Setup | 1 | 30 min | 30 min |
+| 2. Backend Infrastructure | 1 | 15 min | 15 min |
 
 **Recent Trend:**
-- Last 5 plans: 30 min
-- Trend: Baseline established
+- Last 5 plans: 30 min, 15 min
+- Trend: Accelerating (50% faster on Phase 2)
 
 *Updated after each plan completion*
 
@@ -58,6 +59,13 @@ Progress: ████████░░ 16.7%
 | 1 | Non-root container user (UID/GID 1001) | Security best practice |
 | 1 | Localhost-only via SSH tunnel | Aligns with VPS constraints, no public exposure |
 | 1 | Restart policy: unless-stopped | Ensure service persistence after VPS reboot |
+| 2 | dockerode over @docker/sdk | 2M+ downloads, mature TypeScript support, complete API coverage |
+| 2 | ws over socket.io | 62% faster, lower memory footprint (critical for VPS constraints) |
+| 2 | Port 8080 for WebSocket server | Separate from Next.js (3000), standard alternative HTTP port |
+| 2 | tsx over ts-node | Better ES module support, resolved import issues |
+| 2 | Singleton Docker service | Cleaner imports, connection pooling, single source of truth |
+| 2 | 2-second metrics interval | Balance real-time updates vs VPS resource usage |
+| 2 | Graceful degradation on Docker unavailable | Return empty arrays vs crash, allow other services to work |
 
 ### Deferred Issues
 
@@ -77,5 +85,5 @@ Drift notes: None
 ## Session Continuity
 
 Last session: 2026-01-04
-Stopped at: Completed 01-01-PLAN.md (Phase 1 Plan 1)
+Stopped at: Completed 02-01-PLAN.md (Phase 2 Plan 1 - Docker API + WebSocket)
 Resume file: None

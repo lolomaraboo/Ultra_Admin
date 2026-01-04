@@ -11,7 +11,7 @@ None
 ## Phases
 
 - [x] **Phase 1: Foundation & Setup** - Initialiser Next.js + TailAdmin, structure projet, config Docker
-- [ ] **Phase 2: Backend Infrastructure** - API backend, WebSocket real-time, auto-détection services
+- [x] **Phase 2: Backend Infrastructure** - API backend, WebSocket real-time, auto-détection services
 - [ ] **Phase 3: Dashboard UI** - Sidebar navigation, vue d'ensemble, organisation hiérarchique
 - [ ] **Phase 4: Service Management** - Contrôles start/stop/restart, bulk operations, détails service
 - [ ] **Phase 5: Monitoring & Metrics** - Métriques real-time, logs streaming, graphiques temporels
@@ -32,12 +32,13 @@ Plans:
 ### Phase 2: Backend Infrastructure
 **Goal**: API backend fonctionnelle capable de détecter et communiquer avec les services Docker/systemd via WebSocket
 **Depends on**: Phase 1
-**Research**: Likely (nouvelles intégrations et décisions architecturales)
+**Research**: Complete (DISCOVERY.md created 2026-01-03)
 **Research topics**: Docker API pour Node.js (dockerode vs @docker/sdk), bibliothèques WebSocket (socket.io vs ws vs native Next.js), mécanismes de détection services (Docker SDK, systemd via dbus ou exec), architecture temps réel
-**Plans**: TBD
+**Plans**: 1 plan (complete)
+**Status**: ✅ Complete
 
 Plans:
-- [ ] TBD during phase planning
+- [x] **02-01**: Docker API + WebSocket foundation - 15 min (2026-01-04)
 
 ### Phase 3: Dashboard UI
 **Goal**: Interface dashboard avec sidebar navigation DockMon-style, vue d'ensemble des sites/services, organisation hiérarchique fonctionnelle
@@ -83,7 +84,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation & Setup | 1/1 | Complete | 2026-01-04 |
-| 2. Backend Infrastructure | 0/TBD | Not started | - |
+| 2. Backend Infrastructure | 1/1 | Complete | 2026-01-04 |
 | 3. Dashboard UI | 0/TBD | Not started | - |
 | 4. Service Management | 0/TBD | Not started | - |
 | 5. Monitoring & Metrics | 0/TBD | Not started | - |

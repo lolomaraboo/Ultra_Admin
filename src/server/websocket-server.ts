@@ -1,0 +1,171 @@
+import { WebSocketServer, WebSocket } from 'ws';
+import { dockerService, ContainerInfo, ContainerStats } from '../lib/docker-service';
+
+const PORT = 8080;
+const METRICS_INTERVAL = 2000; // 2 seconds
+
+interface MetricsMessage {
+  type: 'metrics';
+  data: {
+    containers: ContainerInfo[];
+    stats: (ContainerStats | null)[];
+  };
+}
+
+interface ErrorMessage {
+  type: 'error';
+  message: string;
+}
+
+type WebSocketMessage = MetricsMessage | ErrorMessage;
+
+// Track connected clients
+const clients = new Set<WebSocket>();
+
+// Create WebSocket server
+const wss = new WebSocketServer({ port: PORT });
+
+console.log(`WebSocket server starting on port ${PORT}...`);
+
+// Broadcast message to all connected clients
+function broadcast(message: WebSocketMessage): void {
+  const data = JSON.stringify(message);
+  clients.forEach(client => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(data);
+    }
+  });
+}
+
+// Collect and send Docker metrics
+async function collectAndSendMetrics(ws?: WebSocket): Promise<void> {
+  try {
+    // Check if Docker is available
+    if (!dockerService.isAvailable()) {
+      const errorMessage: ErrorMessage = {
+        type: 'error',
+        message: 'Docker service unavailable',
+      };
+
+      if (ws) {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify(errorMessage));
+        }
+      } else {
+        broadcast(errorMessage);
+      }
+      return;
+    }
+
+    // Get container list
+    const containers = await dockerService.listContainers();
+
+    // Get stats for each container
+    const statsPromises = containers.map(container =>
+      dockerService.getContainerStats(container.id)
+    );
+    const stats = await Promise.all(statsPromises);
+
+    // Send metrics
+    const metricsMessage: MetricsMessage = {
+      type: 'metrics',
+      data: {
+        containers,
+        stats,
+      },
+    };
+
+    if (ws) {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(metricsMessage));
+      }
+    } else {
+      broadcast(metricsMessage);
+    }
+  } catch (error) {
+    console.error('Error collecting metrics:', error instanceof Error ? error.message : error);
+
+    const errorMessage: ErrorMessage = {
+      type: 'error',
+      message: error instanceof Error ? error.message : 'Unknown error collecting metrics',
+    };
+
+    if (ws) {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(errorMessage));
+      }
+    } else {
+      broadcast(errorMessage);
+    }
+  }
+}
+
+// Handle new connections
+wss.on('connection', (ws: WebSocket) => {
+  console.log('Client connected');
+  clients.add(ws);
+
+  // Send initial state
+  collectAndSendMetrics(ws).catch(error => {
+    console.error('Error sending initial state:', error);
+  });
+
+  // Start metrics streaming interval
+  const metricsInterval = setInterval(() => {
+    collectAndSendMetrics(ws).catch(error => {
+      console.error('Error in metrics interval:', error);
+    });
+  }, METRICS_INTERVAL);
+
+  // Handle incoming messages
+  ws.on('message', (data: Buffer) => {
+    try {
+      const message = JSON.parse(data.toString());
+      console.log('Received message:', message);
+      // Future: Handle commands (start/stop containers, etc.)
+    } catch (error) {
+      console.error('Error parsing message:', error instanceof Error ? error.message : error);
+    }
+  });
+
+  // Handle disconnect
+  ws.on('close', () => {
+    console.log('Client disconnected');
+    clearInterval(metricsInterval);
+    clients.delete(ws);
+  });
+
+  // Handle errors
+  ws.on('error', (error: Error) => {
+    console.error('WebSocket error:', error.message);
+    clearInterval(metricsInterval);
+    clients.delete(ws);
+  });
+});
+
+// Handle server errors
+wss.on('error', (error: Error) => {
+  console.error('WebSocket server error:', error.message);
+});
+
+// Handle server start
+wss.on('listening', () => {
+  console.log(`WebSocket server listening on ws://localhost:${PORT}`);
+});
+
+// Handle graceful shutdown
+process.on('SIGINT', () => {
+  console.log('\nShutting down WebSocket server...');
+  wss.close(() => {
+    console.log('WebSocket server closed');
+    process.exit(0);
+  });
+});
+
+process.on('SIGTERM', () => {
+  console.log('\nShutting down WebSocket server...');
+  wss.close(() => {
+    console.log('WebSocket server closed');
+    process.exit(0);
+  });
+});
