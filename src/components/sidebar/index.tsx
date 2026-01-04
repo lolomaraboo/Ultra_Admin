@@ -124,7 +124,7 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({ className = "" }) =
           ))}
 
           {/* Settings */}
-          <li className="pt-4">
+          <div className="pt-4">
             <SidebarItem
               name="Settings"
               path="/settings"
@@ -146,7 +146,7 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({ className = "" }) =
               }
               isActive={isActive("/settings")}
             />
-          </li>
+          </div>
         </ul>
       </nav>
 
