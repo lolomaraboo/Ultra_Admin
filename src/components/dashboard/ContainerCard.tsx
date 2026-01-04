@@ -1,17 +1,30 @@
 "use client";
 
 import React from "react";
+import { PlayIcon, StopIcon, ArrowPathIcon } from "@heroicons/react/24/solid";
 import type { ContainerInfo, ContainerStats } from "@/lib/docker-service";
 
 interface ContainerCardProps {
   container: ContainerInfo;
   stats?: ContainerStats;
+  sendAction: (action: 'start' | 'stop' | 'restart', containerId: string) => void;
+  actionLoading: 'start' | 'stop' | 'restart' | null;
 }
 
 export default function ContainerCard({
   container,
   stats,
+  sendAction,
+  actionLoading,
 }: ContainerCardProps) {
+  // Action handler - sends action via WebSocket
+  const handleAction = (action: 'start' | 'stop' | 'restart') => {
+    sendAction(action, container.id);
+  };
+
+  // Check if any action is loading
+  const isLoading = actionLoading !== null;
+
   // Calculate uptime from created timestamp
   const getUptime = (created: number): string => {
     const now = Math.floor(Date.now() / 1000);
@@ -173,6 +186,87 @@ export default function ContainerCard({
           </p>
         </div>
       )}
+
+      {/* Control Buttons */}
+      <div className="mt-4 flex gap-2 border-t border-gray-200 pt-4 dark:border-gray-700">
+        {/* Start Button */}
+        <button
+          onClick={() => handleAction('start')}
+          disabled={isLoading || container.state.toLowerCase() === 'running'}
+          className={`flex flex-1 items-center justify-center gap-2 rounded px-4 py-2 text-sm font-medium text-white transition-colors ${
+            isLoading || container.state.toLowerCase() === 'running'
+              ? 'cursor-not-allowed bg-emerald-300 opacity-50 dark:bg-emerald-800'
+              : 'bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700'
+          }`}
+        >
+          {actionLoading === 'start' ? (
+            <>
+              <svg className="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span>Starting...</span>
+            </>
+          ) : (
+            <>
+              <PlayIcon className="h-4 w-4" />
+              <span>Start</span>
+            </>
+          )}
+        </button>
+
+        {/* Stop Button */}
+        <button
+          onClick={() => handleAction('stop')}
+          disabled={isLoading || container.state.toLowerCase() !== 'running'}
+          className={`flex flex-1 items-center justify-center gap-2 rounded px-4 py-2 text-sm font-medium text-white transition-colors ${
+            isLoading || container.state.toLowerCase() !== 'running'
+              ? 'cursor-not-allowed bg-red-300 opacity-50 dark:bg-red-800'
+              : 'bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700'
+          }`}
+        >
+          {actionLoading === 'stop' ? (
+            <>
+              <svg className="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span>Stopping...</span>
+            </>
+          ) : (
+            <>
+              <StopIcon className="h-4 w-4" />
+              <span>Stop</span>
+            </>
+          )}
+        </button>
+
+        {/* Restart Button */}
+        <button
+          onClick={() => handleAction('restart')}
+          disabled={isLoading || container.state.toLowerCase() !== 'running'}
+          className={`flex flex-1 items-center justify-center gap-2 rounded px-4 py-2 text-sm font-medium text-white transition-colors ${
+            isLoading || container.state.toLowerCase() !== 'running'
+              ? 'cursor-not-allowed bg-blue-300 opacity-50 dark:bg-blue-800'
+              : 'bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700'
+          }`}
+        >
+          {actionLoading === 'restart' ? (
+            <>
+              <svg className="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span>Restarting...</span>
+            </>
+          ) : (
+            <>
+              <ArrowPathIcon className="h-4 w-4" />
+              <span>Restart</span>
+            </>
+          )}
+        </button>
+      </div>
     </div>
   );
 }

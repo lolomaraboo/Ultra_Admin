@@ -1,14 +1,18 @@
 "use client";
 
 import React from "react";
+import { Toaster } from "react-hot-toast";
 import { useDockerMetrics } from "@/hooks/useDockerMetrics";
 import ContainerCard from "@/components/dashboard/ContainerCard";
 
 export default function DashboardPage() {
-  const { containers, stats, connected, error } = useDockerMetrics();
+  const { containers, stats, connected, error, sendAction, actionLoading } = useDockerMetrics();
 
   return (
     <div>
+      {/* Toast Notifications */}
+      <Toaster position="top-right" />
+
       {/* Page Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
@@ -96,6 +100,8 @@ export default function DashboardPage() {
               key={container.id}
               container={container}
               stats={stats.get(container.id)}
+              sendAction={sendAction}
+              actionLoading={actionLoading[container.id] || null}
             />
           ))}
         </div>

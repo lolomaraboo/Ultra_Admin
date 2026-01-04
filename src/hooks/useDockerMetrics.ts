@@ -1,15 +1,22 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import toast from "react-hot-toast";
 import type { ContainerInfo, ContainerStats } from "@/lib/docker-service";
 
 interface WebSocketMessage {
-  type: "metrics" | "error";
+  type: "metrics" | "error" | "action-result";
   data?: {
     containers: ContainerInfo[];
     stats: (ContainerStats | null)[];
   };
   message?: string;
+  result?: {
+    success: boolean;
+    message: string;
+    containerId?: string;
+    timestamp: Date;
+  };
 }
 
 interface UseDockerMetricsReturn {
@@ -17,6 +24,8 @@ interface UseDockerMetricsReturn {
   stats: Map<string, ContainerStats>;
   connected: boolean;
   error: string | null;
+  sendAction: (action: 'start' | 'stop' | 'restart', containerId: string) => void;
+  actionLoading: Record<string, 'start' | 'stop' | 'restart' | null>;
 }
 
 const WS_URL = "ws://localhost:8080";
@@ -28,6 +37,7 @@ export function useDockerMetrics(): UseDockerMetricsReturn {
   const [stats, setStats] = useState<Map<string, ContainerStats>>(new Map());
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [actionLoading, setActionLoading] = useState<Record<string, 'start' | 'stop' | 'restart' | null>>({});
 
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -74,6 +84,21 @@ export function useDockerMetrics(): UseDockerMetricsReturn {
             console.warn("WebSocket error message:", message.message);
             setError(message.message || "Unknown error");
             // Don't set containers to empty - keep last known state
+          } else if (message.type === "action-result" && message.result) {
+            // Handle action result - clear loading state and show toast
+            const { success, message: resultMessage, containerId } = message.result;
+
+            // Clear loading state for this container
+            if (containerId) {
+              setActionLoading(prev => ({ ...prev, [containerId]: null }));
+            }
+
+            // Show toast notification
+            if (success) {
+              toast.success(resultMessage);
+            } else {
+              toast.error(resultMessage);
+            }
           }
         } catch (parseError) {
           console.warn("Failed to parse WebSocket message:", parseError);
@@ -155,10 +180,32 @@ export function useDockerMetrics(): UseDockerMetricsReturn {
     };
   }, []);
 
+  // Send action to WebSocket server
+  const sendAction = (action: 'start' | 'stop' | 'restart', containerId: string) => {
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      // Set loading state for this container
+      setActionLoading(prev => ({ ...prev, [containerId]: action }));
+
+      const message = {
+        type: 'action',
+        action,
+        containerId,
+      };
+      wsRef.current.send(JSON.stringify(message));
+      console.log(`Sent action: ${action} for container ${containerId}`);
+    } else {
+      console.warn('WebSocket not connected, cannot send action');
+      setError('Not connected to monitoring service');
+      toast.error('Not connected to monitoring service');
+    }
+  };
+
   return {
     containers,
     stats,
     connected,
     error,
+    sendAction,
+    actionLoading,
   };
 }

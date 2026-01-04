@@ -1,5 +1,5 @@
 import { WebSocketServer, WebSocket } from 'ws';
-import { dockerService, ContainerInfo, ContainerStats } from '../lib/docker-service';
+import { dockerService, ContainerInfo, ContainerStats, OperationResult } from '../lib/docker-service';
 
 const PORT = 8080;
 const METRICS_INTERVAL = 2000; // 2 seconds
@@ -17,7 +17,19 @@ interface ErrorMessage {
   message: string;
 }
 
-type WebSocketMessage = MetricsMessage | ErrorMessage;
+interface ActionMessage {
+  type: 'action';
+  action: 'start' | 'stop' | 'restart';
+  containerId: string;
+}
+
+interface ActionResultMessage {
+  type: 'action-result';
+  result: OperationResult;
+}
+
+type WebSocketMessage = MetricsMessage | ErrorMessage | ActionResultMessage;
+type ClientMessage = ActionMessage;
 
 // Track connected clients
 const clients = new Set<WebSocket>();
@@ -118,11 +130,47 @@ wss.on('connection', (ws: WebSocket) => {
   }, METRICS_INTERVAL);
 
   // Handle incoming messages
-  ws.on('message', (data: Buffer) => {
+  ws.on('message', async (data: Buffer) => {
     try {
-      const message = JSON.parse(data.toString());
+      const message: ClientMessage = JSON.parse(data.toString());
       console.log('Received message:', message);
-      // Future: Handle commands (start/stop containers, etc.)
+
+      if (message.type === 'action') {
+        // Handle container control action
+        const { action, containerId } = message;
+        console.log(`Processing action: ${action} on container ${containerId}`);
+
+        let result: OperationResult;
+
+        switch (action) {
+          case 'start':
+            result = await dockerService.startContainer(containerId);
+            break;
+          case 'stop':
+            result = await dockerService.stopContainer(containerId);
+            break;
+          case 'restart':
+            result = await dockerService.restartContainer(containerId);
+            break;
+          default:
+            result = {
+              success: false,
+              message: `Unknown action: ${action}`,
+              containerId,
+              timestamp: new Date(),
+            };
+        }
+
+        // Broadcast result to all clients
+        const actionResultMessage: ActionResultMessage = {
+          type: 'action-result',
+          result,
+        };
+        broadcast(actionResultMessage);
+
+        // Immediately send updated metrics to reflect state change
+        await collectAndSendMetrics();
+      }
     } catch (error) {
       console.error('Error parsing message:', error instanceof Error ? error.message : error);
     }
