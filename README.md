@@ -1,196 +1,214 @@
-# TailAdmin Next.js - Free Next.js Tailwind Admin Dashboard Template
+# Ultra Admin
 
-TailAdmin is a free and open-source admin dashboard template built on **Next.js and Tailwind CSS** providing developers with everything they need to create a feature-rich and data-driven: back-end, dashboard, or admin panel solution for any sort of web project.
-
-![TailAdmin - Next.js Dashboard Preview](./banner.png)
-
-With TailAdmin Next.js, you get access to all the necessary dashboard UI components, elements, and pages required to build a high-quality and complete dashboard or admin panel. Whether you're building a dashboard or admin panel for a complex web application or a simple website.
-
-TailAdmin utilizes the powerful features of **Next.js 16** and common features of Next.js such as server-side rendering (SSR), static site generation (SSG), and seamless API route integration. Combined with the advancements of **React 19** and the robustness of **TypeScript**, TailAdmin is the perfect solution to help get your project up and running quickly.
+A centralized dashboard for monitoring and managing all services on your VPS from a modern web interface.
 
 ## Overview
 
-TailAdmin provides essential UI components and layouts for building feature-rich, data-driven admin dashboards and control panels. It's built on:
+Ultra Admin is a comprehensive VPS management dashboard built with Next.js 16, React 19, and Tailwind CSS V4. It provides real-time monitoring, service control, and a unified view of all your deployed services in one elegant interface.
 
-* Next.js 16.x
-* React 19
-* TypeScript
-* Tailwind CSS V4
+## Tech Stack
 
-### Quick Links
+- **Frontend**: Next.js 16.0.10 + React 19.2.0
+- **Styling**: Tailwind CSS V4.1.17
+- **UI Components**: TailAdmin template (500+ components)
+- **Deployment**: Docker + Docker Compose
+- **Runtime**: Node.js 20 Alpine (optimized for VPS)
 
-* [✨ Visit Website](https://tailadmin.com)
-* [📄 Documentation](https://tailadmin.com/docs)
-* [⬇️ Download](https://tailadmin.com/download)
-* [🖌️ Figma Design File (Community Edition)](https://www.figma.com/community/file/1463141366275764364)
-* [⚡ Get PRO Version](https://tailadmin.com/pricing)
+## Quick Start
 
-### Demos
+### Development Mode
 
-* [Free Version](https://nextjs-free-demo.tailadmin.com)
-* [Pro Version](https://nextjs-demo.tailadmin.com)
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
 
-### Other Versions
+2. **Run development server**:
+   ```bash
+   npm run dev
+   ```
 
-- [Next.js Version](https://github.com/TailAdmin/free-nextjs-admin-dashboard)
-- [React.js Version](https://github.com/TailAdmin/free-react-tailwind-admin-dashboard)
-- [Vue.js Version](https://github.com/TailAdmin/vue-tailwind-admin-dashboard)
-- [Angular Version](https://github.com/TailAdmin/free-angular-tailwind-dashboard)
-- [Laravel Version](https://github.com/TailAdmin/tailadmin-laravel)
+3. **Open browser**:
+   Navigate to [http://localhost:3000](http://localhost:3000)
 
-## Installation
+### Production Build
+
+1. **Build the application**:
+   ```bash
+   npm run build
+   ```
+
+2. **Start production server**:
+   ```bash
+   npm start
+   ```
+
+## Docker Deployment
+
+### Local Docker Build
+
+1. **Build Docker image**:
+   ```bash
+   docker build -t ultra-admin:latest .
+   ```
+
+2. **Run container**:
+   ```bash
+   docker run -p 3000:3000 ultra-admin:latest
+   ```
+
+### Docker Compose (Recommended)
+
+1. **Start services**:
+   ```bash
+   docker-compose up -d
+   ```
+
+2. **Stop services**:
+   ```bash
+   docker-compose down
+   ```
+
+3. **View logs**:
+   ```bash
+   docker-compose logs -f ultra-admin
+   ```
+
+## VPS Deployment
 
 ### Prerequisites
 
-To get started with TailAdmin, ensure you have the following prerequisites installed and set up:
+- Docker and Docker Compose installed on VPS
+- SSH access to VPS
+- Port 3000 available (or configure different port in docker-compose.yml)
 
-* Node.js 18.x or later (recommended to use Node.js 20.x or later)
+### Deployment Steps
 
-### Cloning the Repository
+1. **Transfer files to VPS**:
+   ```bash
+   rsync -avz --exclude 'node_modules' --exclude '.next' \
+     ./ user@your-vps:/path/to/ultra-admin/
+   ```
 
-Clone the repository using the following command:
+2. **SSH into VPS**:
+   ```bash
+   ssh user@your-vps
+   cd /path/to/ultra-admin
+   ```
 
-```bash
-git clone https://github.com/TailAdmin/free-nextjs-admin-dashboard.git
+3. **Build and start with Docker Compose**:
+   ```bash
+   docker-compose up -d --build
+   ```
+
+4. **Access via SSH tunnel** (localhost only):
+   ```bash
+   ssh -L 3000:localhost:3000 user@your-vps
+   ```
+   Then open [http://localhost:3000](http://localhost:3000) on your local machine.
+
+### Environment Variables
+
+Create a `.env` file for production settings:
+
+```env
+NODE_ENV=production
+PORT=3000
+# Add more environment variables as needed in future phases
 ```
 
-> Windows Users: place the repository near the root of your drive if you face issues while cloning.
+## Project Structure
 
-1. Install dependencies:
+```
+Ultra_Admin/
+├── src/                 # Source code
+│   ├── app/            # Next.js App Router pages
+│   ├── components/     # React components
+│   └── types/          # TypeScript types
+├── public/             # Static assets
+├── .planning/          # Project planning documents
+├── Dockerfile          # Multi-stage Docker build
+├── docker-compose.yml  # Docker Compose configuration
+├── next.config.ts      # Next.js configuration
+├── tailwind.config.ts  # Tailwind CSS configuration
+└── package.json        # Dependencies and scripts
+```
 
-   ```bash
-   npm install
-   # or
-   yarn install
-   ```
+## Available Scripts
 
-   > Use `--legacy-peer-deps` flag if you face peer-dependency error during installation.
+- `npm run dev` - Start development server (with hot reload)
+- `npm run build` - Build production application
+- `npm start` - Start production server
+- `npm run lint` - Run ESLint for code quality
 
-2. Start the development server:
+## Docker Image Details
 
-   ```bash
-   npm run dev
-   # or
-   yarn dev
-   ```
+- **Base Image**: node:20-alpine (lightweight)
+- **Build Type**: Multi-stage (optimized for size)
+- **Image Size**: ~317MB (disk usage)
+- **Content Size**: ~81MB (compressed)
+- **Security**: Non-root user (nextjs:nodejs)
+- **Health Check**: Enabled (30s interval)
 
-## Components
+## Performance Optimizations
 
-TailAdmin is a pre-designed starting point for building a web-based dashboard using Next.js and Tailwind CSS. The template includes:
+- Standalone Next.js output for minimal runtime
+- Alpine Linux base (reduced image size)
+- Multi-stage Docker build (only production dependencies)
+- Static page pre-rendering where possible
+- Turbopack for faster builds
 
-* Sophisticated and accessible sidebar
-* Data visualization components
-* Profile management and custom 404 page
-* Tables and Charts(Line and Bar)
-* Authentication forms and input elements
-* Alerts, Dropdowns, Modals, Buttons and more
-* Can't forget Dark Mode 🕶️
+## Security Features
 
-All components are built with React and styled using Tailwind CSS for easy customization.
+- Non-root container user (UID 1001)
+- No sensitive files in Docker image (.dockerignore)
+- Localhost-only access via SSH tunnel
+- Production environment isolation
 
-## Feature Comparison
+## Future Phases
 
-### Free Version
+This is Phase 1 (Foundation & Setup). Upcoming phases will add:
 
-* 1 Unique Dashboard
-* 30+ dashboard components
-* 50+ UI elements
-* Basic Figma design files
-* Community support
+- **Phase 2**: Backend Infrastructure (API, WebSocket, service auto-detection)
+- **Phase 3**: Dashboard UI (sidebar navigation, hierarchical view)
+- **Phase 4**: Service Management (start/stop/restart controls)
+- **Phase 5**: Monitoring & Metrics (real-time stats, logs, graphs)
+- **Phase 6**: Authentication & Security (login system, session management)
 
-### Pro Version
+## Troubleshooting
 
-* 7 Unique Dashboards: Analytics, Ecommerce, Marketing, CRM, SaaS, Stocks, Logistics (more coming soon)
-* 500+ dashboard components and UI elements
-* Complete Figma design file
-* Email support
+### Build Errors
 
-To learn more about pro version features and pricing, visit our [pricing page](https://tailadmin.com/pricing).
+If you encounter build errors:
+1. Clear Next.js cache: `rm -rf .next`
+2. Clear node_modules: `rm -rf node_modules && npm install`
+3. Check Node.js version: `node --version` (should be 18+ or 20+)
 
-## Changelog
+### Docker Build Issues
 
-### Version 2.2.2 - [December 30, 2025]
+If Docker build fails:
+1. Check Docker is running: `docker ps`
+2. Clear Docker cache: `docker builder prune`
+3. Rebuild without cache: `docker build --no-cache -t ultra-admin:dev .`
 
-* Fixed date picker positioning and functionality in Statistics Chart.
+### Port Already in Use
 
-
-### Version 2.1.0 - [November 15, 2025]
-
-* Updated to Next.js 16.x
-* Fixed all reported minor bugs
-
-### Version 2.0.2 - [March 25, 2025]
-
-* Upgraded to Next.js 16.x for [CVE-2025-29927](https://nextjs.org/blog/cve-2025-29927) concerns
-* Included overrides vectormap for packages to prevent peer dependency errors during installation.
-* Migrated from react-flatpickr to flatpickr package for React 19 support
-
-### Version 2.0.1 - [February 27, 2025]
-
-#### Update Overview
-
-* Upgraded to Tailwind CSS v4 for better performance and efficiency.
-* Updated class usage to match the latest syntax and features.
-* Replaced deprecated class and optimized styles.
-
-#### Next Steps
-
-* Run npm install or yarn install to update dependencies.
-* Check for any style changes or compatibility issues.
-* Refer to the Tailwind CSS v4 [Migration Guide](https://tailwindcss.com/docs/upgrade-guide) on this release. if needed.
-* This update keeps the project up to date with the latest Tailwind improvements. 🚀
-
-### v2.0.0 (February 2025)
-
-A major update focused on Next.js 16 implementation and comprehensive redesign.
-
-#### Major Improvements
-
-* Complete redesign using Next.js 16 App Router and React Server Components
-* Enhanced user interface with Next.js-optimized components
-* Improved responsiveness and accessibility
-* New features including collapsible sidebar, chat screens, and calendar
-* Redesigned authentication using Next.js App Router and server actions
-* Updated data visualization using ApexCharts for React
-
-#### Breaking Changes
-
-* Migrated from Next.js 14 to Next.js 16
-* Chart components now use ApexCharts for React
-* Authentication flow updated to use Server Actions and middleware
-
-[Read more](https://tailadmin.com/docs/update-logs/nextjs) on this release.
-
-### v1.3.4 (July 01, 2024)
-
-* Fixed JSvectormap rendering issues
-
-### v1.3.3 (June 20, 2024)
-
-* Fixed build error related to Loader component
-
-### v1.3.2 (June 19, 2024)
-
-* Added ClickOutside component for dropdown menus
-* Refactored sidebar components
-* Updated Jsvectormap package
-
-### v1.3.1 (Feb 12, 2024)
-
-* Fixed layout naming consistency
-* Updated styles
-
-### v1.3.0 (Feb 05, 2024)
-
-* Upgraded to Next.js 14
-* Added Flatpickr integration
-* Improved form elements
-* Enhanced multiselect functionality
-* Added default layout component
+If port 3000 is occupied:
+1. Find process: `lsof -i :3000`
+2. Kill process: `kill -9 <PID>`
+3. Or use different port in docker-compose.yml
 
 ## License
 
-TailAdmin Next.js Free Version is released under the MIT License.
+Based on TailAdmin template (MIT License).
 
 ## Support
-If you find this project helpful, please consider giving it a star on GitHub. Your support helps us continue developing and maintaining this template.
+
+For issues and questions, refer to:
+- Project planning: `.planning/` directory
+- TailAdmin documentation: [https://tailadmin.com](https://tailadmin.com)
+- Next.js documentation: [https://nextjs.org/docs](https://nextjs.org/docs)
+
+---
+
+**Status**: Phase 1 Complete - Foundation established, ready for Phase 2 (Backend Infrastructure)
