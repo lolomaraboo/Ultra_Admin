@@ -1,14 +1,17 @@
 # Roadmap: Ultra Admin
 
-## Overview
+## Milestones
 
-Ultra Admin s'élabore en 6 phases progressives, partant d'une fondation Next.js solide pour aboutir à un dashboard complet de surveillance et contrôle des services VPS. Chaque phase construit sur la précédente : d'abord l'infrastructure (setup, backend, API), puis l'interface (dashboard, navigation), ensuite les fonctionnalités avancées (contrôles, monitoring), et enfin la sécurité (authentification). L'objectif est de livrer un outil utilisable dès la phase 4, puis d'enrichir avec monitoring détaillé et sécurité robuste.
+- ✅ **[v1.0 MVP](milestones/v1.0-ROADMAP.md)** - Phases 1-6 (SHIPPED 2026-01-04)
 
-## Domain Expertise
+## Completed Milestones
 
-None
+<details>
+<summary>✅ v1.0 MVP (Phases 1-6) - SHIPPED 2026-01-04</summary>
 
-## Phases
+Complete Docker container management dashboard with real-time monitoring, control operations, and secure authentication.
+
+**Phases:**
 
 - [x] **Phase 1: Foundation & Setup** - Initialiser Next.js + TailAdmin, structure projet, config Docker
 - [x] **Phase 2: Backend Infrastructure** - API backend, WebSocket real-time, auto-détection services
@@ -95,13 +98,15 @@ Plans:
 - [x] **06-02**: Frontend & Route Protection (login UI, proxy middleware, session validation) - 7 min (2026-01-04)
 - [x] **06-03**: Initial Setup Flow (first-time admin account creation UX) - 24 min (2026-01-04)
 
+</details>
+
 ## Progress
 
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 1. Foundation & Setup | 1/1 | Complete | 2026-01-04 |
-| 2. Backend Infrastructure | 1/1 | Complete | 2026-01-04 |
-| 3. Dashboard UI | 2/2 | Complete | 2026-01-04 |
-| 4. Service Management | 3/3 | Complete | 2026-01-04 |
-| 5. Monitoring & Metrics | 1/1 | Complete | 2026-01-04 |
-| 6. Authentication & Security | 3/3 | Complete | 2026-01-04 |
+| Phase | Milestone | Plans Complete | Status | Completed |
+|-------|-----------|----------------|--------|-----------|
+| 1. Foundation & Setup | v1.0 | 1/1 | Complete | 2026-01-04 |
+| 2. Backend Infrastructure | v1.0 | 1/1 | Complete | 2026-01-04 |
+| 3. Dashboard UI | v1.0 | 2/2 | Complete | 2026-01-04 |
+| 4. Service Management | v1.0 | 3/3 | Complete | 2026-01-04 |
+| 5. Monitoring & Metrics | v1.0 | 1/1 | Complete | 2026-01-04 |
+| 6. Authentication & Security | v1.0 | 3/3 | Complete | 2026-01-04 |

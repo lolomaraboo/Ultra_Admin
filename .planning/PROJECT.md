@@ -1,5 +1,45 @@
 # Ultra Admin
 
+## Current State (Updated: 2026-01-04)
+
+**Shipped:** v1.0 MVP (2026-01-04)
+**Status:** Production-ready (pending VPS deployment)
+**Access:** Localhost via SSH tunnel (port 3000)
+**Codebase:** 11,616 lines TypeScript/JavaScript, Next.js 16 + React 19 + Tailwind V4, Docker deployment
+
+**What works:**
+- Complete Docker container management dashboard with real-time monitoring
+- Secure authentication (Argon2id, session management, first-run setup)
+- Container controls (start/stop/restart) with WebSocket feedback
+- Live metrics (CPU/RAM) and historical charts (10-minute trends)
+- Real-time log streaming with auto-scroll
+- Responsive dark theme UI (desktop + mobile)
+
+**Next deployment steps:**
+1. Deploy to VPS Hostinger via Docker Compose
+2. Configure SSH tunnel for secure access
+3. Test with production containers
+4. Gather usage feedback
+
+## Next Milestone Goals
+
+**Vision:** Based on user feedback from v1.0 deployment, potential v1.1 enhancements could include:
+
+**Possible improvements:**
+- Multi-container bulk operations (start/stop all in a site)
+- Alerts/notifications for container failures or resource spikes
+- Extended metrics retention (hourly/daily aggregates)
+- systemd service detection and management (beyond Docker)
+- Container resource limits configuration (CPU/RAM caps)
+- Export logs and metrics (CSV/JSON)
+
+**Will be defined after v1.0 deployment and user feedback.**
+
+---
+
+<details>
+<summary>Original Vision (v1.0 - Archived for reference)</summary>
+
 ## Vision
 
 Ultra Admin est un dashboard centralisé qui tourne sur le VPS et rassemble tous vos projets en un seul endroit. C'est votre centre de contrôle unique pour surveiller et gérer l'ensemble de votre infrastructure depuis une interface web moderne et intuitive.
@@ -146,3 +186,5 @@ Comment on saura qu'Ultra Admin marche bien :
 
 ---
 *Initialized: 2026-01-03*
+
+</details>
