@@ -11,7 +11,9 @@ export default defineConfig({
     video: 'on',
     screenshot: 'on',
     headless: false,
-    slowMo: 500, // Slow down actions by 500ms for visibility
+    launchOptions: {
+      slowMo: 500, // Slow down actions by 500ms for visibility
+    },
   },
 
   projects: [
