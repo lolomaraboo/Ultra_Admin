@@ -42,6 +42,7 @@ class DockerService {
 
   constructor() {
     this.docker = new Docker({ socketPath: '/var/run/docker.sock' });
+    // Initialize connection check (fire and forget)
     this.checkConnection();
   }
 
@@ -57,12 +58,13 @@ class DockerService {
   }
 
   async listContainers(): Promise<ContainerInfo[]> {
-    if (!this.available) {
-      console.warn('Docker service unavailable, returning empty container list');
-      return [];
-    }
-
+    // Always try, don't rely on cached availability flag
     try {
+      // If not yet initialized, do it now
+      if (!this.available) {
+        await this.docker.ping();
+        this.available = true;
+      }
       const containers = await this.docker.listContainers({ all: true });
 
       return containers.map(container => ({
@@ -85,12 +87,12 @@ class DockerService {
   }
 
   async getContainerStats(containerId: string): Promise<ContainerStats | null> {
-    if (!this.available) {
-      console.warn('Docker service unavailable, cannot get stats');
-      return null;
-    }
-
     try {
+      // If not yet initialized, do it now
+      if (!this.available) {
+        await this.docker.ping();
+        this.available = true;
+      }
       const container = this.docker.getContainer(containerId);
       const stats = await container.stats({ stream: false });
 
@@ -168,16 +170,12 @@ class DockerService {
   }
 
   async startContainer(containerId: string): Promise<OperationResult> {
-    if (!this.available) {
-      return {
-        success: false,
-        message: 'Docker service unavailable',
-        containerId,
-        timestamp: new Date(),
-      };
-    }
-
     try {
+      // If not yet initialized, do it now
+      if (!this.available) {
+        await this.docker.ping();
+        this.available = true;
+      }
       const container = this.docker.getContainer(containerId);
       await container.start();
       return {
@@ -199,16 +197,12 @@ class DockerService {
   }
 
   async stopContainer(containerId: string): Promise<OperationResult> {
-    if (!this.available) {
-      return {
-        success: false,
-        message: 'Docker service unavailable',
-        containerId,
-        timestamp: new Date(),
-      };
-    }
-
     try {
+      // If not yet initialized, do it now
+      if (!this.available) {
+        await this.docker.ping();
+        this.available = true;
+      }
       const container = this.docker.getContainer(containerId);
       await container.stop();
       return {
@@ -230,16 +224,12 @@ class DockerService {
   }
 
   async restartContainer(containerId: string): Promise<OperationResult> {
-    if (!this.available) {
-      return {
-        success: false,
-        message: 'Docker service unavailable',
-        containerId,
-        timestamp: new Date(),
-      };
-    }
-
     try {
+      // If not yet initialized, do it now
+      if (!this.available) {
+        await this.docker.ping();
+        this.available = true;
+      }
       const container = this.docker.getContainer(containerId);
       await container.restart();
       return {
@@ -265,11 +255,12 @@ class DockerService {
   }
 
   async streamLogs(containerId: string, callback: (log: string) => void): Promise<() => void> {
-    if (!this.available) {
-      throw new Error('Docker service unavailable');
-    }
-
     try {
+      // If not yet initialized, do it now
+      if (!this.available) {
+        await this.docker.ping();
+        this.available = true;
+      }
       const container = this.docker.getContainer(containerId);
 
       // Start log stream (follow: true for tail -f behavior)
